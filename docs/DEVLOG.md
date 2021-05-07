@@ -3,3 +3,6 @@
 ## v0.2.0 — 2019-12-28
 - prepare Implement circular mean and max-deviation spread for noisy samples implementation notes in DEVLOG
 
+## v0.5.0 — 2021-05-07
+- prepare Build calibration wizard state machine with capture, evaluate and complete implementation notes in...
+

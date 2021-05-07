@@ -4,11 +4,14 @@
 
 **Stack:** FRC - Java (WPILib)
 
-**Status:** v0.2.0 development checkpoint (2019-12-28)
+**Status:** v0.5.0 development checkpoint (2021-05-07)
 
 ## Recent checkpoints
 - v0.1.0 (2019-12-17): Add rotation normalization helpers for wrap-safe swerve angle math
 - v0.2.0 (2019-12-28): prepare Implement circular mean and max-deviation spread for noisy samples implementation notes in DEVLOG
+- v0.3.0 (2020-10-25): Implement circular mean and max-deviation spread for noisy samples
+- v0.4.0 (2021-05-02): Add immutable calibration result with summary and constants generator
+- v0.5.0 (2021-05-07): prepare Build calibration wizard state machine with capture, evaluate and complete implementation notes in...
 
 ## Next milestone
-- v0.3.0: Implement circular mean and max-deviation spread for noisy samples
+- v0.7.0: Build calibration wizard state machine with capture, evaluate and complete
