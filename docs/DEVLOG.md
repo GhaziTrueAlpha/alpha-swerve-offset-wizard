@@ -6,3 +6,6 @@
 ## v0.5.0 — 2021-05-07
 - prepare Build calibration wizard state machine with capture, evaluate and complete implementation notes in...
 
+## v0.6.0 — 2021-05-16
+- tighten Build calibration wizard state machine with capture, evaluate and complete implementation notes in...
+
