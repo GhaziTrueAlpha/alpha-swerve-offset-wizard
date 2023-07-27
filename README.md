@@ -4,15 +4,15 @@
 
 **Stack:** FRC - Java (WPILib)
 
-**Status:** v0.6.0 development checkpoint (2021-05-16)
+**Status:** v0.9.0 development checkpoint (2023-07-27)
 
 ## Recent checkpoints
-- v0.1.0 (2019-12-17): Add rotation normalization helpers for wrap-safe swerve angle math
-- v0.2.0 (2019-12-28): prepare Implement circular mean and max-deviation spread for noisy samples implementation notes in DEVLOG
-- v0.3.0 (2020-10-25): Implement circular mean and max-deviation spread for noisy samples
 - v0.4.0 (2021-05-02): Add immutable calibration result with summary and constants generator
 - v0.5.0 (2021-05-07): prepare Build calibration wizard state machine with capture, evaluate and complete implementation notes in...
 - v0.6.0 (2021-05-16): tighten Build calibration wizard state machine with capture, evaluate and complete implementation notes in...
+- v0.7.0 (2022-08-09): Build calibration wizard state machine with capture, evaluate and complete
+- v0.8.0 (2023-07-17): Add offset persistence contract and WPILib Preferences-backed store
+- v0.9.0 (2023-07-27): prepare Publish calibration steps and button handlers over SmartDashboard for Shuffleboard implementation...
 
 ## Next milestone
-- v0.7.0: Build calibration wizard state machine with capture, evaluate and complete
+- v0.10.0: Publish calibration steps and button handlers over SmartDashboard for Shuffleboard

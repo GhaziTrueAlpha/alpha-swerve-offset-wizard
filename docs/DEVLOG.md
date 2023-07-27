@@ -9,3 +9,6 @@
 ## v0.6.0 — 2021-05-16
 - tighten Build calibration wizard state machine with capture, evaluate and complete implementation notes in...
 
+## v0.9.0 — 2023-07-27
+- prepare Publish calibration steps and button handlers over SmartDashboard for Shuffleboard implementation...
+
