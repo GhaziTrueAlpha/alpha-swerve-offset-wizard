@@ -1,7 +1,10 @@
 package frc.robot.calibration;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class SwerveCalibrationWizard {
     public enum Phase { IDLE, ALIGN, SAMPLING, READY, APPLIED }
@@ -93,6 +96,14 @@ public final class SwerveCalibrationWizard {
         phase = allFull() ? Phase.READY : Phase.SAMPLING;
     }
 
+    public void retryModule(int index) {
+        checkIndex(index);
+        if (phase == Phase.IDLE || phase == Phase.APPLIED) throw new IllegalStateException("call begin() before retrying a module");
+        samples.get(index).clear();
+        lastResult = null;
+        phase = totalSamples() == 0 ? Phase.ALIGN : Phase.SAMPLING;
+    }
+
     public CalibrationResult evaluate() {
         if (totalSamples() == 0) throw new IllegalStateException("no samples captured yet");
         int count = moduleNames.length;
@@ -130,14 +141,33 @@ public final class SwerveCalibrationWizard {
         return result;
     }
 
+    public void saveOffsets(OffsetStore store) {
+        if (store == null) throw new IllegalArgumentException("offset store required");
+        if (phase != Phase.APPLIED || lastResult == null) throw new IllegalStateException("complete calibration before saving offsets");
+        Map<String, Double> merged = new LinkedHashMap<>();
+        Map<String, Double> existing = store.load(Arrays.asList(moduleNames));
+        if (existing != null) merged.putAll(existing);
+        for (int i = 0; i < moduleNames.length; i++) merged.put(moduleNames[i], lastResult.offset(i));
+        store.save(merged);
+    }
+
     public String stepText() {
         switch (phase) {
             case IDLE:
                 return "Press Start to begin calibrating " + moduleNames.length + " modules.";
             case ALIGN:
                 return "Step 1: point every wheel straight ahead, then press Capture " + targetSamples + " times without moving the robot.";
-            case SAMPLING:
-                return "Step 2: hold still and keep pressing Capture.";
+            case SAMPLING: {
+                StringBuilder need = new StringBuilder();
+                for (int i = 0; i < moduleNames.length; i++) {
+                    int left = remainingFor(i);
+                    if (left > 0) {
+                        if (need.length() > 0) need.append(", ");
+                        need.append(moduleNames[i]).append(" x").append(left);
+                    }
+                }
+                return "Step 2: hold still and press Capture. Still needed: " + need;
+            }
             case READY:
                 return "Step 3: review spreads, retry any noisy module, then press Complete.";
             case APPLIED:
