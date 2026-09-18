@@ -17,10 +17,22 @@ public final class SwerveCalibrationWizard {
     private CalibrationResult lastResult;
 
     public SwerveCalibrationWizard(String[] moduleNames, int targetSamples, double maxSpreadRotations) {
-        if (moduleNames == null || moduleNames.length == 0) throw new IllegalArgumentException("provide at least one module name");
-        if (targetSamples < 1) throw new IllegalArgumentException("targetSamples must be positive");
-        if (!(maxSpreadRotations > 0.0) || !Double.isFinite(maxSpreadRotations)) throw new IllegalArgumentException("maxSpreadRotations must be finite and positive");
-        this.moduleNames = moduleNames.clone();
+        if (moduleNames == null || moduleNames.length == 0 || moduleNames.length > 12) {
+            throw new IllegalArgumentException("provide 1 to 12 module names");
+        }
+        if (targetSamples < 1 || targetSamples > 50) throw new IllegalArgumentException("targetSamples must be between 1 and 50");
+        if (!(maxSpreadRotations > 0.0) || !(maxSpreadRotations < 0.5) || !Double.isFinite(maxSpreadRotations)) {
+            throw new IllegalArgumentException("maxSpreadRotations must be finite and between 0 and 0.5");
+        }
+        this.moduleNames = new String[moduleNames.length];
+        for (int i = 0; i < moduleNames.length; i++) {
+            String name = moduleNames[i] == null ? "" : moduleNames[i].trim();
+            if (name.isEmpty()) throw new IllegalArgumentException("module name at index " + i + " is empty");
+            for (int j = 0; j < i; j++) {
+                if (this.moduleNames[j].equalsIgnoreCase(name)) throw new IllegalArgumentException("duplicate module name: " + name);
+            }
+            this.moduleNames[i] = name;
+        }
         this.targetSamples = targetSamples;
         this.maxSpreadRotations = maxSpreadRotations;
         this.samples = new ArrayList<>();
@@ -80,13 +92,17 @@ public final class SwerveCalibrationWizard {
 
     public void capture(double[] rawRotations) {
         if (phase == Phase.IDLE) throw new IllegalStateException("call begin() before capturing samples");
-        if (phase == Phase.READY || phase == Phase.APPLIED) throw new IllegalStateException("capture closed; call begin() or retry a module");
+        if (phase == Phase.READY || phase == Phase.APPLIED) {
+            throw new IllegalStateException("capture closed; call begin() or retry a module");
+        }
         if (rawRotations == null || rawRotations.length != moduleNames.length) {
             throw new IllegalArgumentException("expected " + moduleNames.length + " raw rotations");
         }
         double[] normalized = new double[rawRotations.length];
         for (int i = 0; i < rawRotations.length; i++) {
-            if (!Double.isFinite(rawRotations[i])) throw new IllegalArgumentException("raw rotation for " + moduleNames[i] + " is not finite");
+            if (!Double.isFinite(rawRotations[i])) {
+                throw new IllegalArgumentException("raw rotation for " + moduleNames[i] + " is not finite");
+            }
             normalized[i] = AngleMath.normalizeUnit(rawRotations[i]);
         }
         for (int i = 0; i < moduleNames.length; i++) {
@@ -98,7 +114,9 @@ public final class SwerveCalibrationWizard {
 
     public void retryModule(int index) {
         checkIndex(index);
-        if (phase == Phase.IDLE || phase == Phase.APPLIED) throw new IllegalStateException("call begin() before retrying a module");
+        if (phase == Phase.IDLE || phase == Phase.APPLIED) {
+            throw new IllegalStateException("call begin() before retrying a module");
+        }
         samples.get(index).clear();
         lastResult = null;
         phase = totalSamples() == 0 ? Phase.ALIGN : Phase.SAMPLING;
@@ -131,11 +149,14 @@ public final class SwerveCalibrationWizard {
     }
 
     public CalibrationResult complete() {
-        if (phase != Phase.READY) throw new IllegalStateException("capture " + targetSamples + " samples for every module before completing");
+        if (phase != Phase.READY) {
+            throw new IllegalStateException("capture " + targetSamples + " samples for every module before completing");
+        }
         CalibrationResult result = evaluate();
         lastResult = result;
         if (!result.allValid()) {
-            throw new IllegalStateException("spread above " + maxSpreadRotations + " rotations for: " + result.invalidModules());
+            throw new IllegalStateException("spread above " + maxSpreadRotations + " rotations for: " + result.invalidModules()
+                + "; retry those modules before completing");
         }
         phase = Phase.APPLIED;
         return result;
@@ -169,9 +190,9 @@ public final class SwerveCalibrationWizard {
                 return "Step 2: hold still and press Capture. Still needed: " + need;
             }
             case READY:
-                return "Step 3: review spreads, retry any noisy module, then press Complete.";
+                return "Step 3: review spreads, Retry any noisy module, then press Complete to lock offsets.";
             case APPLIED:
-                return "Step 4: offsets locked. Copy Constants or press Save.";
+                return "Step 4: offsets locked. Copy Constants or press Save to write them to Preferences.";
             default:
                 return "";
         }
