@@ -16,6 +16,9 @@ public final class CalibrationDashboard {
         if (rawRotations == null || rawRotations.length != wizard.moduleCount()) {
             throw new IllegalArgumentException("expected " + wizard.moduleCount() + " raw rotation suppliers");
         }
+        for (int i = 0; i < rawRotations.length; i++) {
+            if (rawRotations[i] == null) throw new IllegalArgumentException("raw rotation supplier " + i + " is null");
+        }
         if (store == null) throw new IllegalArgumentException("offset store required");
         this.wizard = wizard;
         this.rawRotations = rawRotations.clone();
@@ -28,6 +31,10 @@ public final class CalibrationDashboard {
         publish();
     }
 
+    public String status() {
+        return status;
+    }
+
     public void periodic() {
         try {
             if (poll("Start")) {
@@ -36,15 +43,15 @@ public final class CalibrationDashboard {
             }
             if (poll("Capture")) {
                 wizard.capture(readRaw());
-                status = "Captured sample set";
+                status = "Captured sample set (" + totalCaptured() + " total samples)";
             }
             if (poll("Complete")) {
-                wizard.complete();
-                status = "Offsets locked";
+                CalibrationResult result = wizard.complete();
+                status = "Locked " + result.moduleCount() + " offsets";
             }
             if (poll("Save")) {
                 wizard.saveOffsets(store);
-                status = "Offsets saved";
+                status = "Saved offsets through offset store";
             }
         } catch (RuntimeException e) {
             status = "Error: " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
@@ -58,6 +65,12 @@ public final class CalibrationDashboard {
         return raw;
     }
 
+    private int totalCaptured() {
+        int total = 0;
+        for (int i = 0; i < wizard.moduleCount(); i++) total += wizard.sampleCount(i);
+        return total;
+    }
+
     private static boolean poll(String name) {
         String key = PREFIX + name;
         boolean pressed = SmartDashboard.getBoolean(key, false);
@@ -67,10 +80,18 @@ public final class CalibrationDashboard {
 
     private void publish() {
         SmartDashboard.putString(PREFIX + "Step", wizard.stepText());
+        SmartDashboard.putString(PREFIX + "Phase", wizard.phase().name());
         SmartDashboard.putString(PREFIX + "Status", status);
         if (!wizard.hasSamples()) return;
         CalibrationResult preview = wizard.evaluate();
         SmartDashboard.putString(PREFIX + "Constants", preview.constantsBlock());
         SmartDashboard.putString(PREFIX + "Summary", preview.summaryText());
+        for (int i = 0; i < wizard.moduleCount(); i++) {
+            String name = wizard.moduleName(i);
+            SmartDashboard.putNumber(PREFIX + name + "/Samples", preview.sampleCount(i));
+            SmartDashboard.putNumber(PREFIX + name + "/OffsetRotations", preview.offset(i));
+            SmartDashboard.putNumber(PREFIX + name + "/SpreadRotations", preview.spread(i));
+            SmartDashboard.putBoolean(PREFIX + name + "/Valid", preview.valid(i));
+        }
     }
 }
