@@ -12,3 +12,6 @@
 ## v0.9.0 — 2023-07-27
 - prepare Publish calibration steps and button handlers over SmartDashboard for Shuffleboard implementation...
 
+## v0.15.0 — 2026-10-21
+- document Expand calibration tests for retries, noisy rejection and persistence implementation notes in DEVLOG
+
