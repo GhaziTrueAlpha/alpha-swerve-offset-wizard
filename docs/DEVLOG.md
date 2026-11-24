@@ -15,3 +15,6 @@
 ## v0.15.0 — 2026-10-21
 - document Expand calibration tests for retries, noisy rejection and persistence implementation notes in DEVLOG
 
+## v0.17.0 — 2026-11-24
+- polish Harden Preferences offset store keys and verify formatting and merge edge cases implementation...
+

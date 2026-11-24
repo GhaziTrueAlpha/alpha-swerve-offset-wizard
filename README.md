@@ -4,15 +4,15 @@
 
 **Stack:** FRC - Java (WPILib)
 
-**Status:** v0.15.0 development checkpoint (2026-10-21)
+**Status:** v0.17.0 development checkpoint (2026-11-24)
 
 ## Recent checkpoints
-- v0.10.0 (2025-05-02): Publish calibration steps and button handlers over SmartDashboard for Shuffleboard
-- v0.11.0 (2025-08-03): Support per-module retries and saving locked offsets through the store
 - v0.12.0 (2025-11-26): Add first calibration self-test for circular statistics and happy path
 - v0.13.0 (2026-09-18): Harden wizard constructor validation, phase guards and step guidance
 - v0.14.0 (2026-10-13): Harden dashboard wiring with per-module previews and manual button reset
 - v0.15.0 (2026-10-21): document Expand calibration tests for retries, noisy rejection and persistence implementation notes in DEVLOG
+- v0.16.0 (2026-11-18): Expand calibration tests for retries, noisy rejection and persistence
+- v0.17.0 (2026-11-24): polish Harden Preferences offset store keys and verify formatting and merge edge cases implementation...
 
 ## Next milestone
-- v0.16.0: Expand calibration tests for retries, noisy rejection and persistence
+- v1.0.0: Harden Preferences offset store keys and verify formatting and merge edge cases
