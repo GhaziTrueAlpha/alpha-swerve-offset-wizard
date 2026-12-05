@@ -150,11 +150,37 @@ public final class CalibrationSelfTest {
         check(wizard.moduleName(0).equals("FL") && wizard.moduleCount() == 4, "module metadata exposed");
     }
 
+    private static void testFormattingAndStoreMerge() {
+        SwerveCalibrationWizard wizard = new SwerveCalibrationWizard(new String[]{"Front Left", "Rear-Right"}, 1, 0.01);
+        wizard.begin();
+        check(throwsISE(wizard::evaluate), "evaluate before samples rejected");
+        check(throwsISE(() -> wizard.saveOffsets(new MemoryStore())), "save before apply rejected");
+        wizard.capture(new double[]{0.25, 0.75});
+        CalibrationResult result = wizard.complete();
+        near(result.offset(0), 0.25, 1e-9, "first offset");
+        near(result.offset(1), -0.25, 1e-9, "wrapped second offset");
+        String block = result.constantsBlock();
+        check(block.contains("kFRONT_LEFT_OFFSET_ROTATIONS = 0.250000;"), "space sanitized in constant");
+        check(block.contains("kREAR_RIGHT_OFFSET_ROTATIONS = -0.250000;"), "hyphen sanitized and negative formatted");
+        check(block.contains("subtract it from the absolute reading"), "offset convention documented");
+        String summary = result.summaryText();
+        check(summary.contains("Front Left: offset +0.250000 rot") && summary.contains("Rear-Right: offset -0.250000 rot"), "summary formatting");
+        MemoryStore store = new MemoryStore();
+        store.data.put("Front Left", 0.4);
+        store.data.put("Rear-Right", -0.4);
+        wizard.saveOffsets(store);
+        check(store.saves == 1 && store.data.size() == 2, "save merges and overwrites calibrated modules");
+        near(store.data.get("Front Left"), 0.25, 1e-9, "front stored");
+        near(store.data.get("Rear-Right"), -0.25, 1e-9, "rear stored");
+        check(throwsISE(() -> wizard.retryModule(0)), "retry after apply rejected");
+    }
+
     public static void main(String[] args) {
         testAngleMath();
         testHappyPath();
         testRetryAndNoisyModule();
         testValidationAndPersistence();
+        testFormattingAndStoreMerge();
         System.out.println("CalibrationSelfTest passed " + checks + " checks");
     }
 }
